@@ -1,10 +1,3 @@
-// ============================================================
-// teams.service.ts — El "Mensajero" que envía OTPs a Microsoft Teams
-// ============================================================
-// Este servicio toma un OTP ya extraído y lo envía a un canal de Teams
-// usando un webhook. Es como el mensajero en un RPG que lleva las
-// noticias importantes al cuartel general del gremio.
-
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
@@ -13,37 +6,21 @@ import { OtpResult } from '../otp/otp.interface';
 @Injectable()
 export class TeamsService {
   private readonly logger = new Logger(TeamsService.name);
-
-  // URL del webhook de Teams (el destino del mensaje)
   private readonly webhookUrl: string;
 
   constructor(private readonly configService: ConfigService) {
     this.webhookUrl = this.configService.getOrThrow<string>('TEAMS_WEBHOOK_URL');
   }
 
-  /**
-   * Envía un código OTP a Microsoft Teams como una tarjeta visual (Adaptive Card).
-   *
-   * La tarjeta muestra:
-   * - El código OTP grande y visible
-   * - Si está vigente o expirado
-   * - De quién vino el correo
-   * - Cuánto tiempo queda
-   *
-   * Usa el formato de Adaptive Card compatible con Teams Workflows.
-   */
   async sendOtpToTeams(otp: OtpResult): Promise<boolean> {
     try {
-      // Construir la tarjeta visual (Adaptive Card)
       const card = this.buildAdaptiveCard(otp);
 
-      // Enviar la tarjeta al webhook de Teams via POST
       const response = await axios.post(this.webhookUrl, card, {
         headers: { 'Content-Type': 'application/json' },
-        timeout: 10000, // 10 segundos máximo de espera
+        timeout: 10000,
       });
 
-      // Teams responde con 200 o 202 si todo salió bien
       if (response.status >= 200 && response.status < 300) {
         this.logger.log(
           `📤 OTP enviado a Teams: ${otp.code} (${otp.isValid ? 'VIGENTE' : 'EXPIRADO'})`,
@@ -63,17 +40,6 @@ export class TeamsService {
     }
   }
 
-  /**
-   * Construye una tarjeta visual (Adaptive Card) para Teams.
-   *
-   * Las Adaptive Cards son como las "cartas" de un juego de cartas:
-   * tienen un diseño visual con secciones, colores y texto formateado.
-   *
-   * Formato requerido por Teams Workflows (Power Automate):
-   * - type: "message"
-   * - attachments: array con la tarjeta
-   * - content: el JSON de la Adaptive Card
-   */
   private buildAdaptiveCard(otp: OtpResult): Record<string, unknown> {
     const statusEmoji = otp.isValid ? '🟢' : '🔴';
     const statusText = otp.isValid

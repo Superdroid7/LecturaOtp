@@ -1,7 +1,3 @@
-// ============================================================
-// teams.module.ts — Registra el servicio de Teams en NestJS
-// ============================================================
-
 import { Module } from '@nestjs/common';
 import { TeamsService } from './teams.service';
 
