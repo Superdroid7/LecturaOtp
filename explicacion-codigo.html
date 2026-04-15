@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Lector OTP — Explicación con Analogías Gaming</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ======================== RESET & BASE ======================== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #1f1f35;
+            --bg-code: #0d1117;
+            --accent-blue: #4fc3f7;
+            --accent-purple: #bb86fc;
+            --accent-green: #66bb6a;
+            --accent-orange: #ffa726;
+            --accent-red: #ef5350;
+            --accent-pink: #f48fb1;
+            --accent-cyan: #26c6da;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-muted: #5f6368;
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-glow: rgba(79,195,247,0.3);
+            --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+            --shadow-glow: 0 0 30px rgba(79,195,247,0.1);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* ======================== GRID DE FONDO ======================== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                linear-gradient(rgba(79,195,247,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79,195,247,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ======================== HEADER ======================== */
+        .hero {
+            position: relative;
+            text-align: center;
+            padding: 80px 20px 60px;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(187,134,252,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(79,195,247,0.08) 0%, transparent 50%);
+            animation: heroFloat 15s ease-in-out infinite;
+        }
+
+        @keyframes heroFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(20px, -20px) rotate(1deg); }
+            66% { transform: translate(-10px, 10px) rotate(-1deg); }
+        }
+
+        .hero h1 {
+            position: relative;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .hero .subtitle {
+            position: relative;
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .hero .badge {
+            position: relative;
+            display: inline-block;
+            margin-top: 20px;
+            padding: 6px 18px;
+            border-radius: 20px;
+            background: rgba(187,134,252,0.15);
+            border: 1px solid rgba(187,134,252,0.3);
+            color: var(--accent-purple);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* ======================== CONTAINER ======================== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        /* ======================== SECTION ======================== */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            flex-shrink: 0;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .section-header .tag {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ======================== CARDS ======================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-subtle);
+            padding: 28px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+
+        .card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--accent-blue);
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card li {
+            padding: 4px 0;
+            padding-left: 22px;
+            position: relative;
+        }
+
+        .card li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-purple);
+            font-weight: bold;
+        }
+
+        /* ======================== ANALOGY BOX ======================== */
+        .analogy {
+            background: linear-gradient(135deg, rgba(187,134,252,0.08), rgba(79,195,247,0.05));
+            border: 1px solid rgba(187,134,252,0.2);
+            border-radius: var(--radius-sm);
+            padding: 18px 22px;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        .analogy::before {
+            content: '🎮';
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            font-size: 1.2rem;
+            background: var(--bg-card);
+            padding: 0 6px;
+        }
+
+        .analogy .game-title {
+            font-weight: 700;
+            color: var(--accent-purple);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .analogy p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* ======================== CODE BLOCKS ======================== */
+        .code-block {
+            background: var(--bg-code);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .code-header .filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        .code-header .lang {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: rgba(79,195,247,0.15);
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        /* Syntax highlighting */
+        .kw { color: #c792ea; font-weight: 500; }  /* keywords */
+        .fn { color: #82aaff; }                      /* functions */
+        .str { color: #c3e88d; }                     /* strings */
+        .cm { color: #546e7a; font-style: italic; }  /* comments */
+        .dec { color: #f5c842; }                     /* decorators */
+        .tp { color: #89ddff; }                      /* types */
+        .num { color: #f78c6c; }                     /* numbers */
+        .op { color: #89ddff; }                      /* operators */
+
+        /* ======================== COLLAPSIBLE ======================== */
+        details {
+            margin-bottom: 20px;
+        }
+
+        details summary {
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-subtle);
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        details summary::-webkit-details-marker { display: none; }
+
+        details summary::before {
+            content: '▶';
+            font-size: 0.7rem;
+            color: var(--accent-blue);
+            transition: transform 0.3s ease;
+        }
+
+        details[open] summary::before {
+            transform: rotate(90deg);
+        }
+
+        details[open] summary {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            border-color: var(--border-glow);
+            background: var(--bg-card-hover);
+        }
+
+        details .content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-top: none;
+            border-bottom-left-radius: var(--radius);
+            border-bottom-right-radius: var(--radius);
+            padding: 24px;
+        }
+
+        details[open] .content {
+            border-color: var(--border-glow);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ======================== FLOW DIAGRAM ======================== */
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+            padding: 24px;
+            background: rgba(79,195,247,0.03);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .flow-step.mail { background: rgba(79,195,247,0.15); color: var(--accent-blue); border: 1px solid rgba(79,195,247,0.3); }
+        .flow-step.otp { background: rgba(255,167,38,0.15); color: var(--accent-orange); border: 1px solid rgba(255,167,38,0.3); }
+        .flow-step.teams { background: rgba(102,187,106,0.15); color: var(--accent-green); border: 1px solid rgba(102,187,106,0.3); }
+        .flow-step.cron { background: rgba(187,134,252,0.15); color: var(--accent-purple); border: 1px solid rgba(187,134,252,0.3); }
+
+        /* ======================== TABLE ======================== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            background: rgba(79,195,247,0.08);
+            color: var(--accent-blue);
+            font-weight: 600;
+            border-bottom: 2px solid rgba(79,195,247,0.2);
+        }
+
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* ======================== PRINCIPLE BADGES ======================== */
+        .principles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .principle {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .principle.srp { background: rgba(79,195,247,0.15); color: var(--accent-blue); border: 1px solid rgba(79,195,247,0.3); }
+        .principle.ocp { background: rgba(102,187,106,0.15); color: var(--accent-green); border: 1px solid rgba(102,187,106,0.3); }
+        .principle.dip { background: rgba(187,134,252,0.15); color: var(--accent-purple); border: 1px solid rgba(187,134,252,0.3); }
+        .principle.isp { background: rgba(255,167,38,0.15); color: var(--accent-orange); border: 1px solid rgba(255,167,38,0.3); }
+
+        /* ======================== FOOTER ======================== */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* ======================== RESPONSIVE ======================== */
+        @media (max-width: 600px) {
+            .flow { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+            .hero { padding: 50px 16px 40px; }
+            .container { padding: 24px 16px 60px; }
+        }
+
+        /* ======================== HIGHLIGHT ======================== */
+        .highlight {
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .highlight-purple {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        .highlight-green {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .highlight-orange {
+            color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        mark {
+            background: rgba(79,195,247,0.2);
+            color: var(--accent-blue);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<div class="hero">
+    <h1>🔐 Lector Automático de OTP</h1>
+    <p class="subtitle">Explicación completa del código con analogías a videojuegos — Silent Hill, LoL, Dark Souls y más</p>
+    <span class="badge">NestJS + TypeScript + SOLID</span>
+</div>
+
+<div class="container">
+
+    <!-- ==================== VISIÓN GENERAL ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(79,195,247,0.1);">🗺️</div>
+            <div>
+                <h2>Visión General — El Mapa del Juego</h2>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>¿Qué hace esta aplicación?</h3>
+            <p>Lee correos automáticamente, encuentra códigos OTP dentro de ellos, y los envía a un canal de Microsoft Teams. Todo automático, sin intervención humana.</p>
+            
+            <div class="analogy">
+                <div class="game-title">🎮 Analogía — Silent Hill 2</div>
+                <p>Imagina que James (la app) camina por las calles de Silent Hill (el servidor de correo). Cada edificio abandonado es un correo. James entra, busca pistas (el OTP), y cuando encuentra una, la anota en su diario (Teams) para no olvidarla. Luego sigue caminando buscando más pistas. Esto lo hace una y otra vez, cada 30 segundos.</p>
+            </div>
+        </div>
+
+        <div class="flow">
+            <div class="flow-step cron">⏰ Cron (30s)</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step mail">📧 Leer Correos</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step otp">🔍 Extraer OTP</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step teams">📤 Enviar a Teams</div>
+        </div>
+    </div>
+
+    <!-- ==================== ARQUITECTURA ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(187,134,252,0.1);">🏗️</div>
+            <h2>Arquitectura — Las Clases del RPG</h2>
+        </div>
+
+        <div class="card">
+            <h3>¿Cómo está organizado el código?</h3>
+            <p>La aplicación se divide en <span class="highlight">4 módulos</span>, cada uno con una responsabilidad única. Es como un equipo de RPG donde cada personaje tiene su rol:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Módulo</th>
+                        <th>Rol en el Equipo</th>
+                        <th>Qué Hace</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="highlight">EmailModule</span></td>
+                        <td>🗡️ Explorador / ADC</td>
+                        <td>Va al correo y trae mensajes nuevos</td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight-orange">OtpModule</span></td>
+                        <td>🔮 Analista / Support</td>
+                        <td>Examina correos y extrae el OTP</td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight-green">TeamsModule</span></td>
+                        <td>📯 Mensajero / Jungler</td>
+                        <td>Envía el OTP a Microsoft Teams</td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight-purple">SchedulerModule</span></td>
+                        <td>👑 Director / Mid Laner</td>
+                        <td>Coordina a todos cada 30 segundos</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="analogy">
+                <div class="game-title">🎮 Analogía — League of Legends</div>
+                <p>Es como un equipo de LoL: el <strong>ADC (Email)</strong> farmea los correos, el <strong>Support (OTP)</strong> analiza cuáles sirven, el <strong>Jungler (Teams)</strong> lleva la información a la base, y el <strong>Mid Laner (Scheduler)</strong> marca los tiempos y coordina todo el equipo. Nadie hace el trabajo del otro — cada uno tiene su lane.</p>
+            </div>
+
+            <div class="principles">
+                <span class="principle srp">S — Responsabilidad Única</span>
+                <span class="principle ocp">O — Abierto/Cerrado</span>
+                <span class="principle dip">D — Inversión de Dependencias</span>
+                <span class="principle isp">I — Segregación de Interfaces</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN.TS ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(245,200,66,0.1);">🚀</div>
+            <h2>main.ts — Presionar "Start Game"</h2>
+        </div>
+
+        <details>
+            <summary>🎬 El punto de entrada de la aplicación</summary>
+            <div class="content">
+                <div class="card">
+                    <p>Este archivo es lo primero que se ejecuta. Es como la <span class="highlight">pantalla de título</span> de un videojuego — presionas Start y todo se pone en marcha.</p>
+                    
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Dark Souls</div>
+                        <p>Es el momento en que tu personaje despierta en la celda de la Asylum. A partir de aquí, todo comienza. <mark>NestFactory.createApplicationContext</mark> es como abrir la puerta de la celda — no hay HTTP (no hay sol), solo el servicio corriendo en la oscuridad, haciendo su trabajo.</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/main.ts</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="kw">import</span> { NestFactory } <span class="kw">from</span> <span class="str">'@nestjs/core'</span>;
+<span class="kw">import</span> { AppModule } <span class="kw">from</span> <span class="str">'./app.module'</span>;
+
+<span class="kw">async function</span> <span class="fn">bootstrap</span>(): <span class="tp">Promise&lt;void&gt;</span> {
+  <span class="cm">// Crear la app SIN servidor HTTP (es un worker/servicio)</span>
+  <span class="kw">const</span> app = <span class="kw">await</span> NestFactory.<span class="fn">createApplicationContext</span>(AppModule);
+
+  <span class="cm">// Manejar cierre limpio (Ctrl+C)</span>
+  process.<span class="fn">on</span>(<span class="str">'SIGINT'</span>, <span class="kw">async</span> () => {
+    <span class="kw">await</span> app.<span class="fn">close</span>();
+    process.<span class="fn">exit</span>(<span class="num">0</span>);
+  });
+}
+
+<span class="fn">bootstrap</span>();</pre>
+                </div>
+
+                <div class="card">
+                    <h3>¿Por qué <mark>createApplicationContext</mark> y no <mark>create</mark>?</h3>
+                    <p>Porque esta app <strong>no es una API web</strong>. No recibe peticiones HTTP. Es un <span class="highlight-purple">servicio worker</span> que corre en segundo plano, como un daemon. <mark>createApplicationContext</mark> arranca NestJS sin levantar un servidor HTTP — solo ejecuta los módulos y servicios.</p>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== APP MODULE ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(102,187,106,0.1);">🏠</div>
+            <h2>app.module.ts — La Pantalla de Configuración</h2>
+        </div>
+
+        <details>
+            <summary>⚙️ Módulo raíz que configura todo</summary>
+            <div class="content">
+                <div class="card">
+                    <p>El <span class="highlight">AppModule</span> es el módulo raíz. Es como la <strong>pantalla de opciones</strong> del juego donde configuras idioma, gráficos y controles antes de jugar.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Silent Hill</div>
+                        <p>Es como el menú de opciones de Silent Hill donde ajustas la dificultad del combate y de los puzzles por separado. Aquí ajustas: <strong>ConfigModule</strong> = dificultad (variables de entorno), <strong>ScheduleModule</strong> = velocidad del juego (el timer), y <strong>SchedulerModule</strong> = el juego en sí.</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/app.module.ts</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="dec">@Module</span>({
+  <span class="fn">imports</span>: [
+    <span class="cm">// Carga las variables del .env (como cargar tu save game)</span>
+    ConfigModule.<span class="fn">forRoot</span>({
+      isGlobal: <span class="kw">true</span>,      <span class="cm">// Disponible en TODOS los módulos</span>
+      envFilePath: <span class="str">'.env'</span>, <span class="cm">// Archivo de configuración</span>
+    }),
+
+    <span class="cm">// Activa el sistema de tareas programadas</span>
+    ScheduleModule.<span class="fn">forRoot</span>(),
+
+    <span class="cm">// El módulo que orquesta todo</span>
+    SchedulerModule,
+  ],
+})
+<span class="kw">export class</span> <span class="tp">AppModule</span> {}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>Tres cosas clave:</h3>
+                    <ul>
+                        <li><mark>ConfigModule.forRoot()</mark> — Lee el archivo <mark>.env</mark> y hace las variables disponibles en toda la app</li>
+                        <li><mark>isGlobal: true</mark> — No necesitas importar ConfigModule en cada módulo. Es como un buff global que aplica a todo el equipo</li>
+                        <li><mark>ScheduleModule.forRoot()</mark> — Activa el reloj interno que permite ejecutar tareas periódicamente</li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== EMAIL MODULE ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(79,195,247,0.1);">📧</div>
+            <h2>EmailService — El Explorador</h2>
+        </div>
+
+        <details>
+            <summary>🗡️ Conexión IMAP y lectura de correos</summary>
+            <div class="content">
+                <div class="card">
+                    <h3>¿Qué hace?</h3>
+                    <p>Se conecta al servidor de Gmail usando el protocolo <span class="highlight">IMAP</span>, busca correos no leídos, los descarga, los convierte a texto legible, y los marca como leídos.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Silent Hill 2</div>
+                        <p>James entra al <strong>Hotel Lakeview</strong> (el servidor IMAP). Cada habitación es un correo. Las habitaciones con la puerta cerrada ya las visitó (leídos). Solo entra a las que tienen la puerta abierta (no leídos). De cada una toma la nota que hay en la mesa (el contenido), la guarda en el inventario, y cierra la puerta al salir (marca como leído).</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/email/email.service.ts — createClient()</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="cm">// Prepara la conexión al correo (como equiparse antes de la mazmorra)</span>
+<span class="kw">private</span> <span class="fn">createClient</span>(): <span class="tp">ImapFlow</span> {
+  <span class="kw">return new</span> <span class="tp">ImapFlow</span>({
+    host: <span class="kw">this</span>.configService.<span class="fn">getOrThrow</span>(<span class="str">'EMAIL_HOST'</span>),     <span class="cm">// imap.gmail.com</span>
+    port: <span class="kw">this</span>.configService.<span class="fn">getOrThrow</span>(<span class="str">'EMAIL_PORT'</span>),     <span class="cm">// 993</span>
+    secure: <span class="kw">true</span>,                                           <span class="cm">// SSL/TLS</span>
+    auth: {
+      user: <span class="kw">this</span>.configService.<span class="fn">getOrThrow</span>(<span class="str">'EMAIL_USER'</span>),   <span class="cm">// tu@gmail.com</span>
+      pass: <span class="kw">this</span>.configService.<span class="fn">getOrThrow</span>(<span class="str">'EMAIL_PASSWORD'</span>), <span class="cm">// app password</span>
+    },
+  });
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>Flujo de <mark>fetchUnreadEmails()</mark></h3>
+                    <ul>
+                        <li><strong>Paso 1:</strong> Conectarse al servidor → <mark>client.connect()</mark></li>
+                        <li><strong>Paso 2:</strong> Abrir el inbox → <mark>getMailboxLock('INBOX')</mark></li>
+                        <li><strong>Paso 3:</strong> Buscar no leídos → <mark>search({ seen: false })</mark></li>
+                        <li><strong>Paso 4:</strong> Descargar cada uno → <mark>fetchOne(uid, { source: true })</mark></li>
+                        <li><strong>Paso 5:</strong> Convertir a texto → <mark>simpleParser(message.source)</mark></li>
+                        <li><strong>Paso 6:</strong> Marcar como leído → <mark>messageFlagsAdd(uid, ['\\Seen'])</mark></li>
+                        <li><strong>Paso 7:</strong> Cerrar conexión → <mark>client.logout()</mark></li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/email/email.service.ts — fetchUnreadEmails() (simplificado)</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="kw">async</span> <span class="fn">fetchUnreadEmails</span>(): <span class="tp">Promise&lt;ParsedEmail[]&gt;</span> {
+  <span class="kw">const</span> emails: <span class="tp">ParsedEmail[]</span> = [];
+
+  <span class="cm">// 1. Conectar</span>
+  <span class="kw">this</span>.client = <span class="kw">this</span>.<span class="fn">createClient</span>();
+  <span class="kw">await</span> <span class="kw">this</span>.client.<span class="fn">connect</span>();
+
+  <span class="cm">// 2. Abrir inbox con lock (evita conflictos)</span>
+  <span class="kw">const</span> lock = <span class="kw">await</span> <span class="kw">this</span>.client.<span class="fn">getMailboxLock</span>(<span class="str">'INBOX'</span>);
+
+  <span class="cm">// 3. Buscar no leídos</span>
+  <span class="kw">const</span> results = <span class="kw">await</span> <span class="kw">this</span>.client.<span class="fn">search</span>({ seen: <span class="kw">false</span> });
+
+  <span class="cm">// 4. Procesar cada uno</span>
+  <span class="kw">for</span> (<span class="kw">const</span> uid <span class="kw">of</span> results) {
+    <span class="kw">const</span> msg = <span class="kw">await</span> <span class="kw">this</span>.client.<span class="fn">fetchOne</span>(uid, { source: <span class="kw">true</span> });
+    <span class="kw">const</span> parsed = <span class="kw">await</span> <span class="fn">simpleParser</span>(msg.source);
+    
+    emails.<span class="fn">push</span>({
+      from: parsed.from?.text ?? <span class="str">'Desconocido'</span>,
+      subject: parsed.subject ?? <span class="str">'Sin asunto'</span>,
+      body: parsed.text ?? <span class="str">''</span>,
+      date: parsed.date ?? <span class="kw">new</span> <span class="tp">Date</span>(),
+      messageId: parsed.messageId ?? <span class="str">`unknown-${uid}`</span>,
+    });
+
+    <span class="cm">// 5. Marcar como leído</span>
+    <span class="kw">await</span> <span class="kw">this</span>.client.<span class="fn">messageFlagsAdd</span>(uid, [<span class="str">'\\Seen'</span>]);
+  }
+
+  lock.<span class="fn">release</span>();   <span class="cm">// Liberar el lock</span>
+  <span class="kw">await</span> <span class="kw">this</span>.<span class="fn">disconnect</span>(); <span class="cm">// Cerrar conexión</span>
+  <span class="kw">return</span> emails;
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>Principios SOLID aplicados aquí:</h3>
+                    <div class="principles">
+                        <span class="principle srp">S — Solo lee correos, nada más</span>
+                        <span class="principle dip">D — Depende de ConfigService, no de valores hardcodeados</span>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== OTP MODULE ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(255,167,38,0.1);">🔍</div>
+            <h2>OtpService — El Analista</h2>
+        </div>
+
+        <details>
+            <summary>🔮 Extracción y validación de códigos OTP</summary>
+            <div class="content">
+                <div class="card">
+                    <h3>¿Qué hace?</h3>
+                    <p>Recibe los correos ya leídos, <span class="highlight-orange">filtra</span> los que son relevantes (contienen palabras como "OTP", "código", etc.), <span class="highlight-orange">extrae</span> el código numérico usando una expresión regular, y <span class="highlight-orange">valida</span> que no haya expirado.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — League of Legends</div>
+                        <p>Es como el <strong>Support</strong> que hace ward (reconocimiento). De todos los items que el ADC farmeó (correos), el Support examina cada uno: "¿Esto es una poción o basura?" Si es una poción (OTP), revisa si todavía está activa o ya se venció. Solo guarda las pociones activas y tira las vencidas.</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/otp/otp.service.ts — constructor</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="cm">// La "build" del analista — se configura al iniciar</span>
+<span class="fn">constructor</span>(<span class="kw">private readonly</span> configService: <span class="tp">ConfigService</span>) {
+  <span class="cm">// Regex para encontrar OTPs (ej: \b(\d{4,8})\b = números de 4 a 8 dígitos)</span>
+  <span class="kw">const</span> regexPattern = <span class="kw">this</span>.configService.<span class="fn">get</span>(<span class="str">'OTP_REGEX'</span>, <span class="str">'\\b(\\d{4,8})\\b'</span>);
+  <span class="kw">this</span>.otpRegex = <span class="kw">new</span> <span class="tp">RegExp</span>(regexPattern, <span class="str">'g'</span>);
+
+  <span class="cm">// Palabras clave en el asunto (OTP|código|verification|...)</span>
+  <span class="kw">const</span> filterPattern = <span class="kw">this</span>.configService.<span class="fn">get</span>(<span class="str">'OTP_SUBJECT_FILTER'</span>, <span class="str">'OTP|código|...'</span>);
+  <span class="kw">this</span>.subjectFilter = <span class="kw">new</span> <span class="tp">RegExp</span>(filterPattern, <span class="str">'i'</span>); <span class="cm">// 'i' = case insensitive</span>
+
+  <span class="cm">// Minutos de vigencia (default: 5)</span>
+  <span class="kw">this</span>.validityMinutes = <span class="kw">this</span>.configService.<span class="fn">get</span>(<span class="str">'OTP_VALIDITY_MINUTES'</span>, <span class="num">5</span>);
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>Las 3 funciones del Analista:</h3>
+                    <ul>
+                        <li>🔍 <mark>isRelevantEmail()</mark> — ¿El asunto del correo habla de OTP? Usa el filtro de palabras clave</li>
+                        <li>✂️ <mark>findOtpInText()</mark> — Busca el código numérico en el cuerpo del correo con regex</li>
+                        <li>⏰ <mark>checkValidity()</mark> — ¿Ya pasaron más de 5 minutos desde que llegó? Si sí, está expirado</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/otp/otp.service.ts — findOtpInText()</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="cm">// Busca el OTP en el texto del correo</span>
+<span class="kw">private</span> <span class="fn">findOtpInText</span>(text: <span class="tp">string</span>): <span class="tp">string | null</span> {
+  <span class="kw">this</span>.otpRegex.lastIndex = <span class="num">0</span>; <span class="cm">// Reset para nueva búsqueda</span>
+
+  <span class="kw">const</span> matches: <span class="tp">string[]</span> = [];
+  <span class="kw">let</span> match: <span class="tp">RegExpExecArray | null</span>;
+
+  <span class="cm">// Encontrar TODOS los números que coincidan</span>
+  <span class="kw">while</span> ((match = <span class="kw">this</span>.otpRegex.<span class="fn">exec</span>(text)) !== <span class="kw">null</span>) {
+    matches.<span class="fn">push</span>(match[<span class="num">1</span>]);
+  }
+
+  <span class="cm">// Tomar el ÚLTIMO (en correos reenviados, el OTP está al final)</span>
+  <span class="kw">return</span> matches.length > <span class="num">0</span> ? matches[matches.length - <span class="num">1</span>] : <span class="kw">null</span>;
+}</pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/otp/otp.service.ts — checkValidity()</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="cm">// ¿El OTP todavía está vigente?</span>
+<span class="kw">private</span> <span class="fn">checkValidity</span>(emailDate: <span class="tp">Date</span>, now: <span class="tp">Date</span>) {
+  <span class="kw">const</span> elapsedMs = now.<span class="fn">getTime</span>() - emailDate.<span class="fn">getTime</span>();
+  <span class="kw">const</span> elapsedMinutes = elapsedMs / (<span class="num">1000</span> * <span class="num">60</span>);
+  <span class="kw">const</span> minutesRemaining = <span class="kw">this</span>.validityMinutes - elapsedMinutes;
+
+  <span class="kw">return</span> {
+    isValid: minutesRemaining > <span class="num">0</span>,        <span class="cm">// true si aún queda tiempo</span>
+    minutesRemaining: Math.<span class="fn">max</span>(<span class="num">0</span>, minutesRemaining),
+  };
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>¿Por qué tomar el ÚLTIMO match?</h3>
+                    <p>Porque cuando Gmail reenvía un correo, agrega texto encima del original. El OTP real suele estar en la parte de abajo (el mensaje original). Es como en <span class="highlight-purple">Silent Hill</span> cuando encuentras una nota con garabatos encima — el mensaje real está debajo de todo.</p>
+                    <div class="principles">
+                        <span class="principle srp">S — Solo analiza, no lee correos ni envía</span>
+                        <span class="principle ocp">O — El regex es configurable sin tocar código</span>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== TEAMS MODULE ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(102,187,106,0.1);">📤</div>
+            <h2>TeamsService — El Mensajero</h2>
+        </div>
+
+        <details>
+            <summary>📯 Envío de OTP a Microsoft Teams via webhook</summary>
+            <div class="content">
+                <div class="card">
+                    <h3>¿Qué hace?</h3>
+                    <p>Recibe un resultado OTP y lo envía como una <span class="highlight-green">tarjeta visual</span> (Adaptive Card) al canal de Teams configurado. Usa un webhook URL para hacer un POST HTTP.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Dark Souls</div>
+                        <p>Es como el sistema de <strong>mensajes de jabón</strong> en Dark Souls. Cuando un jugador descubre algo útil (un OTP), escribe un mensaje en el piso (envía a Teams) para que todos los demás jugadores (el equipo) puedan verlo. La <strong>Adaptive Card</strong> es como esas piedras brillantes que tienen el mensaje — visuales, claras y fáciles de leer.</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/teams/teams.service.ts — sendOtpToTeams()</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="kw">async</span> <span class="fn">sendOtpToTeams</span>(otp: <span class="tp">OtpResult</span>): <span class="tp">Promise&lt;boolean&gt;</span> {
+  <span class="kw">const</span> card = <span class="kw">this</span>.<span class="fn">buildAdaptiveCard</span>(otp);
+
+  <span class="cm">// Enviar POST al webhook de Teams</span>
+  <span class="kw">const</span> response = <span class="kw">await</span> axios.<span class="fn">post</span>(<span class="kw">this</span>.webhookUrl, card, {
+    headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+    timeout: <span class="num">10000</span>, <span class="cm">// 10s máximo</span>
+  });
+
+  <span class="kw">return</span> response.status >= <span class="num">200</span> && response.status < <span class="num">300</span>;
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>¿Qué es una Adaptive Card?</h3>
+                    <p>Es un formato de <span class="highlight-green">tarjeta visual</span> de Microsoft. En vez de enviar un texto plano a Teams, envías una tarjeta con diseño — título, código grande, estado, origen, etc. Es mucho más fácil de leer que un mensaje de texto normal.</p>
+                    <p>La tarjeta muestra:</p>
+                    <ul>
+                        <li>🔐 El código OTP en tamaño grande</li>
+                        <li>🟢/🔴 Si está vigente o expirado</li>
+                        <li>📧 De quién vino el correo</li>
+                        <li>⏰ Cuántos minutos le quedan</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Formato del JSON para Teams Workflows</h3>
+                    <p>El webhook de Teams espera un JSON con esta estructura específica. Si no la sigues, Teams ignora el mensaje:</p>
+                    <div class="principles">
+                        <span class="principle srp">S — Solo envía a Teams, no lee correos</span>
+                        <span class="principle dip">D — Webhook URL viene del .env, no hardcodeada</span>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">Estructura del JSON (simplificada)</span>
+                        <span class="lang">JSON</span>
+                    </div>
+<pre>{
+  <span class="str">"type"</span>: <span class="str">"message"</span>,
+  <span class="str">"attachments"</span>: [{
+    <span class="str">"contentType"</span>: <span class="str">"application/vnd.microsoft.card.adaptive"</span>,
+    <span class="str">"content"</span>: {
+      <span class="str">"type"</span>: <span class="str">"AdaptiveCard"</span>,
+      <span class="str">"version"</span>: <span class="str">"1.2"</span>,
+      <span class="str">"body"</span>: [
+        { <span class="str">"type"</span>: <span class="str">"TextBlock"</span>, <span class="str">"text"</span>: <span class="str">"🔐 Código OTP: 482917"</span> }
+      ]
+    }
+  }]
+}</pre>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== SCHEDULER ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(187,134,252,0.1);">⏰</div>
+            <h2>SchedulerService — El Director de Orquesta</h2>
+        </div>
+
+        <details>
+            <summary>👑 El "Game Loop" que coordina todo cada 30 segundos</summary>
+            <div class="content">
+                <div class="card">
+                    <h3>¿Qué hace?</h3>
+                    <p>Es el <span class="highlight-purple">corazón</span> de la aplicación. Cada 30 segundos ejecuta el flujo completo: <strong>leer correos → extraer OTP → enviar a Teams</strong>. Es un bucle infinito controlado.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — LoL / Game Loop</div>
+                        <p>Es el <strong>reloj del juego</strong> de LoL — cada "tick" (30 segundos), el juego actualiza el estado: ¿apareció un dragón? (¿llegó un correo?), ¿hay oro para comprar? (¿hay un OTP?), ¿hay que avisar al equipo? (¿enviar a Teams?). El Scheduler es el motor que hace girar todo.</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/scheduler/scheduler.service.ts — processEmails()</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="kw">private async</span> <span class="fn">processEmails</span>(): <span class="tp">Promise&lt;void&gt;</span> {
+  <span class="cm">// Evitar ejecuciones simultáneas (como un mutex)</span>
+  <span class="kw">if</span> (<span class="kw">this</span>.isProcessing) <span class="kw">return</span>;
+  <span class="kw">this</span>.isProcessing = <span class="kw">true</span>;
+
+  <span class="kw">try</span> {
+    <span class="cm">// PASO 1: EXPLORAR — leer correos nuevos</span>
+    <span class="kw">const</span> emails = <span class="kw">await</span> <span class="kw">this</span>.emailService.<span class="fn">fetchUnreadEmails</span>();
+    <span class="kw">if</span> (emails.length === <span class="num">0</span>) <span class="kw">return</span>;
+
+    <span class="cm">// PASO 2: ANALIZAR — extraer OTPs</span>
+    <span class="kw">const</span> otps = <span class="kw">this</span>.otpService.<span class="fn">extractOtpFromEmails</span>(emails);
+    <span class="kw">if</span> (otps.length === <span class="num">0</span>) <span class="kw">return</span>;
+
+    <span class="cm">// PASO 3: REPORTAR — enviar a Teams</span>
+    <span class="kw">for</span> (<span class="kw">const</span> otp <span class="kw">of</span> otps) {
+      <span class="kw">await</span> <span class="kw">this</span>.teamsService.<span class="fn">sendOtpToTeams</span>(otp);
+    }
+  } <span class="kw">finally</span> {
+    <span class="kw">this</span>.isProcessing = <span class="kw">false</span>;
+  }
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h3>¿Qué es el <mark>isProcessing</mark>?</h3>
+                    <p>Es una <span class="highlight">bandera mutex</span> (mutual exclusion). Imagina que el cron dispara cada 30 segundos, pero si un ciclo tarda 35 segundos, el siguiente intentaría arrancar mientras el anterior aún no termina. El <mark>isProcessing</mark> evita eso — es como un cartel de "OCUPADO" en la puerta.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Dark Souls</div>
+                        <p>Es como la <strong>niebla blanca</strong> en la puerta de un boss. Solo puedes entrar cuando el área está libre. Si ya hay alguien peleando con el boss (otro ciclo en ejecución), no puedes entrar hasta que termine.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>¿Por qué <mark>setInterval</mark> y no <mark>@Cron()</mark>?</h3>
+                    <p>Porque el intervalo es <span class="highlight">configurable</span> desde el archivo <mark>.env</mark>. El decorador <mark>@Cron()</mark> necesita un valor fijo en tiempo de compilación, pero nosotros queremos que el usuario pueda cambiar los segundos sin tocar código. Esto es el <strong>Principio Open/Closed</strong> en acción.</p>
+                    <div class="principles">
+                        <span class="principle ocp">O — Intervalo configurable sin tocar código</span>
+                        <span class="principle srp">S — Solo orquesta, no implementa lógica de negocio</span>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== INTERFACES ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(244,143,177,0.1);">📋</div>
+            <h2>Interfaces — Las Fichas del Inventario</h2>
+        </div>
+
+        <details>
+            <summary>📦 Los "moldes" que definen la forma de los datos</summary>
+            <div class="content">
+                <div class="card">
+                    <h3>¿Qué es una Interface?</h3>
+                    <p>Es un <span class="highlight-purple">contrato</span> que dice "todo objeto de este tipo DEBE tener estos campos". Es como la ficha de un item en el inventario de un RPG — sabes que toda arma tiene nombre, daño, peso y rareza.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Cualquier RPG</div>
+                        <p>En un RPG, cada item tiene una ficha: <strong>Nombre</strong>, <strong>Tipo</strong>, <strong>Daño</strong>, <strong>Peso</strong>. No puedes tener un item sin nombre. La interface es esa ficha — si dices que un <mark>ParsedEmail</mark> debe tener <mark>from</mark>, <mark>subject</mark>, <mark>body</mark>, <mark>date</mark> y <mark>messageId</mark>, entonces TODOS los correos procesados deben tener esos campos. TypeScript te avisa si te falta alguno.</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/email/email.interface.ts</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="kw">export interface</span> <span class="tp">ParsedEmail</span> {
+  from: <span class="tp">string</span>;       <span class="cm">// Quién envió el correo</span>
+  subject: <span class="tp">string</span>;    <span class="cm">// Asunto</span>
+  body: <span class="tp">string</span>;       <span class="cm">// Contenido en texto plano</span>
+  date: <span class="tp">Date</span>;         <span class="cm">// Cuándo se recibió</span>
+  messageId: <span class="tp">string</span>; <span class="cm">// ID único del mensaje</span>
+}</pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="filename">src/otp/otp.interface.ts</span>
+                        <span class="lang">TypeScript</span>
+                    </div>
+<pre><span class="kw">export interface</span> <span class="tp">OtpResult</span> {
+  code: <span class="tp">string</span>;             <span class="cm">// El código OTP (ej: "482917")</span>
+  source: <span class="tp">string</span>;           <span class="cm">// De quién vino</span>
+  subject: <span class="tp">string</span>;          <span class="cm">// Asunto del correo</span>
+  extractedAt: <span class="tp">Date</span>;       <span class="cm">// Cuándo se extrajo</span>
+  emailDate: <span class="tp">Date</span>;          <span class="cm">// Cuándo llegó el correo</span>
+  isValid: <span class="tp">boolean</span>;         <span class="cm">// ¿Está vigente?</span>
+  minutesRemaining: <span class="tp">number</span>; <span class="cm">// Minutos restantes</span>
+}</pre>
+                </div>
+
+                <div class="card">
+                    <div class="principles">
+                        <span class="principle isp">I — Interfaces pequeñas y específicas</span>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== VARIABLES DE ENTORNO ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(38,198,218,0.1);">🔧</div>
+            <h2>.env — El Save File del Juego</h2>
+        </div>
+
+        <details>
+            <summary>💾 Las variables que configuran todo sin tocar código</summary>
+            <div class="content">
+                <div class="card">
+                    <h3>¿Qué es el archivo .env?</h3>
+                    <p>Es un archivo que guarda <span class="highlight">configuración sensible</span> (contraseñas, URLs, opciones). La app lee estas variables al iniciar. Puedes cambiar el comportamiento de la app solo editando este archivo, <strong>sin tocar una sola línea de código</strong>.</p>
+
+                    <div class="analogy">
+                        <div class="game-title">🎮 Analogía — Silent Hill</div>
+                        <p>Es como el <strong>archivo de guardado</strong> de Silent Hill. Tiene toda la configuración de tu partida: dificultad (OTP_VALIDITY_MINUTES), controles (EMAIL_HOST/PORT), y progreso (credenciales). Si corrompes el save, el juego no arranca. Si borras el <mark>.env</mark>, la app no arranca.</p>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Qué hace</th>
+                            <th>Ejemplo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><mark>EMAIL_HOST</mark></td>
+                            <td>Servidor de correo IMAP</td>
+                            <td>imap.gmail.com</td>
+                        </tr>
+                        <tr>
+                            <td><mark>EMAIL_PORT</mark></td>
+                            <td>Puerto del servidor</td>
+                            <td>993</td>
+                        </tr>
+                        <tr>
+                            <td><mark>EMAIL_USER</mark></td>
+                            <td>Correo dedicado</td>
+                            <td>otp-reader@gmail.com</td>
+                        </tr>
+                        <tr>
+                            <td><mark>EMAIL_PASSWORD</mark></td>
+                            <td>Contraseña de Aplicación</td>
+                            <td>xxxx-xxxx-xxxx-xxxx</td>
+                        </tr>
+                        <tr>
+                            <td><mark>OTP_REGEX</mark></td>
+                            <td>Patrón para encontrar el OTP</td>
+                            <td>\b(\d{4,8})\b</td>
+                        </tr>
+                        <tr>
+                            <td><mark>OTP_SUBJECT_FILTER</mark></td>
+                            <td>Palabras clave en el asunto</td>
+                            <td>OTP|código|verification</td>
+                        </tr>
+                        <tr>
+                            <td><mark>OTP_VALIDITY_MINUTES</mark></td>
+                            <td>Vigencia del OTP</td>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td><mark>TEAMS_WEBHOOK_URL</mark></td>
+                            <td>URL del webhook de Teams</td>
+                            <td>https://...webhook...</td>
+                        </tr>
+                        <tr>
+                            <td><mark>POLL_INTERVAL_SECONDS</mark></td>
+                            <td>Cada cuántos segundos revisar</td>
+                            <td>30</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== RESUMEN SOLID ==================== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(239,83,80,0.1);">🎯</div>
+            <h2>Resumen SOLID — Las Reglas del Juego</h2>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Principio</th>
+                        <th>Qué dice</th>
+                        <th>Cómo lo aplicamos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="principle srp" style="display:inline-block;">S — Single Responsibility</span></td>
+                        <td>Cada clase hace UNA sola cosa</td>
+                        <td>EmailService solo lee, OtpService solo analiza, TeamsService solo envía</td>
+                    </tr>
+                    <tr>
+                        <td><span class="principle ocp" style="display:inline-block;">O — Open/Closed</span></td>
+                        <td>Abierto a extensión, cerrado a modificación</td>
+                        <td>El regex, filtro y vigencia se cambian en .env sin tocar código</td>
+                    </tr>
+                    <tr>
+                        <td><span class="principle isp" style="display:inline-block;">I — Interface Segregation</span></td>
+                        <td>Interfaces pequeñas y específicas</td>
+                        <td>ParsedEmail y OtpResult son interfaces mínimas, sin campos innecesarios</td>
+                    </tr>
+                    <tr>
+                        <td><span class="principle dip" style="display:inline-block;">D — Dependency Inversion</span></td>
+                        <td>Depender de abstracciones, no de concretos</td>
+                        <td>Todos dependen de ConfigService (abstracción), no de valores fijos</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="analogy">
+                <div class="game-title">🎮 Analogía Final — League of Legends</div>
+                <p><strong>SOLID</strong> es como las reglas del ranked de LoL: <strong>S</strong> = cada jugador tiene un rol (no el ADC de support), <strong>O</strong> = puedes cambiar tu build sin cambiar al campeón, <strong>I</strong> = cada rol tiene solo las responsabilidades necesarias (el support no farmea minions), <strong>D</strong> = el equipo depende de roles (ADC, Support, etc.), no de campeones específicos (puedes jugar Jinx o Caitlyn como ADC).</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<div class="footer">
+    <p>🎮 Lector Automático de OTP — MVP con NestJS, SOLID y Clean Code</p>
+    <p>Construido con 🔥 y analogías gaming</p>
+</div>
+
+</body>
+</html>

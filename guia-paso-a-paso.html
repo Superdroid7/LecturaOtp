@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📋 Guía Paso a Paso — Lector OTP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #1f1f35;
+            --bg-code: #0d1117;
+            --accent-blue: #4fc3f7;
+            --accent-purple: #bb86fc;
+            --accent-green: #66bb6a;
+            --accent-orange: #ffa726;
+            --accent-red: #ef5350;
+            --accent-cyan: #26c6da;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-muted: #5f6368;
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-glow: rgba(79,195,247,0.3);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                linear-gradient(rgba(102,187,106,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102,187,106,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 70px 20px 50px;
+            background: linear-gradient(135deg, #0a1a0a 0%, #0a0a2e 50%, #1a0a1e 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 40% 50%, rgba(102,187,106,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 60% 50%, rgba(79,195,247,0.06) 0%, transparent 50%);
+            animation: float 12s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(15px, -15px); }
+        }
+
+        .hero h1 {
+            position: relative;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .hero .subtitle {
+            position: relative;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        /* Step styles */
+        .step {
+            position: relative;
+            margin-bottom: 32px;
+            padding-left: 60px;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            left: 23px;
+            top: 48px;
+            bottom: -32px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--border-glow), transparent);
+        }
+
+        .step:last-child::before { display: none; }
+
+        .step-number {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            z-index: 1;
+        }
+
+        .step-number.blue { background: rgba(79,195,247,0.15); color: var(--accent-blue); border: 2px solid rgba(79,195,247,0.4); }
+        .step-number.green { background: rgba(102,187,106,0.15); color: var(--accent-green); border: 2px solid rgba(102,187,106,0.4); }
+        .step-number.purple { background: rgba(187,134,252,0.15); color: var(--accent-purple); border: 2px solid rgba(187,134,252,0.4); }
+        .step-number.orange { background: rgba(255,167,38,0.15); color: var(--accent-orange); border: 2px solid rgba(255,167,38,0.4); }
+        .step-number.cyan { background: rgba(38,198,218,0.15); color: var(--accent-cyan); border: 2px solid rgba(38,198,218,0.4); }
+        .step-number.red { background: rgba(239,83,80,0.15); color: var(--accent-red); border: 2px solid rgba(239,83,80,0.4); }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-subtle);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-1px);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--accent-blue);
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        .card li { margin: 6px 0; }
+
+        .code-block {
+            background: var(--bg-code);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            margin: 14px 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .code-header .filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+        }
+
+        .code-header .lang {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: rgba(79,195,247,0.15);
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        pre {
+            padding: 16px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        mark {
+            background: rgba(79,195,247,0.2);
+            color: var(--accent-blue);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+        }
+
+        .alert {
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin: 14px 0;
+            border-left: 4px solid;
+        }
+
+        .alert.warning {
+            background: rgba(255,167,38,0.08);
+            border-color: var(--accent-orange);
+        }
+
+        .alert.info {
+            background: rgba(79,195,247,0.08);
+            border-color: var(--accent-blue);
+        }
+
+        .alert.success {
+            background: rgba(102,187,106,0.08);
+            border-color: var(--accent-green);
+        }
+
+        .alert.danger {
+            background: rgba(239,83,80,0.08);
+            border-color: var(--accent-red);
+        }
+
+        .alert strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .alert.warning strong { color: var(--accent-orange); }
+        .alert.info strong { color: var(--accent-blue); }
+        .alert.success strong { color: var(--accent-green); }
+        .alert.danger strong { color: var(--accent-red); }
+
+        .section-divider {
+            text-align: center;
+            margin: 50px 0 30px;
+            position: relative;
+        }
+
+        .section-divider span {
+            background: var(--bg-primary);
+            padding: 0 20px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border-subtle);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.88rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 14px;
+            background: rgba(79,195,247,0.08);
+            color: var(--accent-blue);
+            font-weight: 600;
+            border-bottom: 2px solid rgba(79,195,247,0.2);
+        }
+
+        td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .highlight { color: var(--accent-blue); font-weight: 600; }
+        .highlight-green { color: var(--accent-green); font-weight: 600; }
+        .highlight-purple { color: var(--accent-purple); font-weight: 600; }
+        .highlight-orange { color: var(--accent-orange); font-weight: 600; }
+
+        @media (max-width: 600px) {
+            .step { padding-left: 50px; }
+            .hero { padding: 50px 16px 35px; }
+            .container { padding: 24px 16px 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>📋 Guía Paso a Paso</h1>
+    <p class="subtitle">Todo lo que se hizo, por qué se hizo, y cómo configurar lo que falta</p>
+</div>
+
+<div class="container">
+
+    <!-- ==================== PARTE 1: QUE SE HIZO ==================== -->
+    <div class="section-divider">
+        <span>🏗️ PARTE 1 — Qué se Construyó</span>
+    </div>
+
+    <!-- PASO 1 -->
+    <div class="step">
+        <div class="step-number blue">1</div>
+        <div class="card">
+            <h3>Se creó el proyecto NestJS</h3>
+            <p><strong>Qué se hizo:</strong></p>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Comando ejecutado</span>
+                    <span class="lang">Terminal</span>
+                </div>
+                <pre>npx @nestjs/cli new lecturaOTpConNodeJS --package-manager npm --skip-git --strict</pre>
+            </div>
+            <p><strong>¿Por qué?</strong></p>
+            <ul>
+                <li><mark>@nestjs/cli new</mark> — El CLI oficial de NestJS genera toda la estructura base del proyecto</li>
+                <li><mark>--package-manager npm</mark> — Usa npm (el más universal) como gestor de paquetes</li>
+                <li><mark>--skip-git</mark> — No inicializa un repositorio git (tu carpeta ya puede tener uno)</li>
+                <li><mark>--strict</mark> — Activa modo estricto de TypeScript (más seguro, menos errores en producción)</li>
+            </ul>
+            <p><strong>¿Qué problema resolvió?</strong></p>
+            <p>Crear la estructura del proyecto manualmente es tedioso y propenso a errores. El CLI genera todo automáticamente: tsconfig, package.json, estructura de carpetas, etc.</p>
+        </div>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="step">
+        <div class="step-number green">2</div>
+        <div class="card">
+            <h3>Se instalaron las dependencias</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Dependencias de producción</span>
+                    <span class="lang">Terminal</span>
+                </div>
+                <pre>npm install imapflow mailparser axios @nestjs/config @nestjs/schedule</pre>
+            </div>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Dependencias de desarrollo</span>
+                    <span class="lang">Terminal</span>
+                </div>
+                <pre>npm install -D @types/mailparser</pre>
+            </div>
+            
+            <p><strong>¿Por qué cada una?</strong></p>
+            <table>
+                <thead>
+                    <tr><th>Librería</th><th>Para qué</th><th>¿Por qué esta y no otra?</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><mark>imapflow</mark></td>
+                        <td>Conectarse al correo por IMAP</td>
+                        <td>Es la más moderna (async/await). Las alternativas (node-imap, imap-simple) están obsoletas y sin mantenimiento</td>
+                    </tr>
+                    <tr>
+                        <td><mark>mailparser</mark></td>
+                        <td>Convertir correos "crudos" a texto legible</td>
+                        <td>Del mismo autor que ImapFlow. Son compatibles entre sí</td>
+                    </tr>
+                    <tr>
+                        <td><mark>axios</mark></td>
+                        <td>Hacer peticiones HTTP al webhook de Teams</td>
+                        <td>La más popular para HTTP en Node.js. Simple de usar</td>
+                    </tr>
+                    <tr>
+                        <td><mark>@nestjs/config</mark></td>
+                        <td>Leer el archivo .env</td>
+                        <td>Módulo oficial de NestJS para variables de entorno</td>
+                    </tr>
+                    <tr>
+                        <td><mark>@nestjs/schedule</mark></td>
+                        <td>Ejecutar tareas programadas</td>
+                        <td>Módulo oficial de NestJS para cron jobs</td>
+                    </tr>
+                    <tr>
+                        <td><mark>@types/mailparser</mark></td>
+                        <td>Tipos de TypeScript para mailparser</td>
+                        <td>Necesario porque mailparser no incluye tipos propios</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PASO 3 -->
+    <div class="step">
+        <div class="step-number purple">3</div>
+        <div class="card">
+            <h3>Se crearon 4 módulos con responsabilidad única</h3>
+            <p><strong>¿Por qué 4 módulos separados?</strong></p>
+            <p>Por el principio <span class="highlight-purple">SOLID - S (Single Responsibility)</span>. Cada módulo hace UNA sola cosa. Si mañana cambias de Gmail a Outlook, solo tocas el EmailModule. Si cambias de Teams a Slack, solo tocas el TeamsModule. Los demás no se enteran.</p>
+
+            <table>
+                <thead>
+                    <tr><th>Módulo</th><th>Archivos</th><th>Responsabilidad</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>📧 <span class="highlight">EmailModule</span></td>
+                        <td>email.interface.ts, email.service.ts, email.module.ts</td>
+                        <td>Conectar a Gmail IMAP, leer correos no leídos, marcarlos como leídos</td>
+                    </tr>
+                    <tr>
+                        <td>🔍 <span class="highlight-orange">OtpModule</span></td>
+                        <td>otp.interface.ts, otp.service.ts, otp.module.ts</td>
+                        <td>Filtrar correos relevantes, extraer código OTP con regex, validar vigencia</td>
+                    </tr>
+                    <tr>
+                        <td>📤 <span class="highlight-green">TeamsModule</span></td>
+                        <td>teams.service.ts, teams.module.ts</td>
+                        <td>Construir Adaptive Card y enviar al webhook de Teams</td>
+                    </tr>
+                    <tr>
+                        <td>⏰ <span class="highlight-purple">SchedulerModule</span></td>
+                        <td>scheduler.service.ts, scheduler.module.ts</td>
+                        <td>Ejecutar el flujo completo cada 30 segundos</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PASO 4 -->
+    <div class="step">
+        <div class="step-number orange">4</div>
+        <div class="card">
+            <h3>Se corrigieron errores de TypeScript</h3>
+            <p><strong>¿Qué pasó?</strong></p>
+            <p>Al compilar por primera vez, TypeScript detectó que la librería <mark>ImapFlow</mark> puede retornar <mark>false</mark> en dos funciones:</p>
+            <ul>
+                <li><mark>search()</mark> retorna <mark>number[] | false</mark> — puede fallar si la búsqueda no se ejecuta correctamente</li>
+                <li><mark>fetchOne()</mark> retorna <mark>FetchMessageObject | false</mark> — puede fallar si el mensaje ya no existe</li>
+            </ul>
+            <p><strong>¿Cómo se solucionó?</strong></p>
+            <p>Se agregaron <span class="highlight">type guards</span> (verificaciones de tipo) antes de usar esos valores:</p>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Antes (error)</span>
+                    <span class="lang">TypeScript</span>
+                </div>
+                <pre>const results = await this.client.search({ seen: false });
+if (results.length === 0) { ... }  // ❌ Error: 'false' no tiene .length</pre>
+            </div>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Después (correcto)</span>
+                    <span class="lang">TypeScript</span>
+                </div>
+                <pre>const results = await this.client.search({ seen: false });
+if (!results || results.length === 0) { ... }  // ✅ Primero verifica que no sea false</pre>
+            </div>
+            <p><strong>¿Por qué pasó esto?</strong></p>
+            <p>Porque usamos <mark>--strict</mark> en TypeScript. El modo estricto obliga a manejar TODOS los tipos posibles (incluyendo <mark>false</mark>). Sin modo estricto, esto compilaría pero podría explotar en producción.</p>
+        </div>
+    </div>
+
+    <!-- PASO 5 -->
+    <div class="step">
+        <div class="step-number cyan">5</div>
+        <div class="card">
+            <h3>Se usó <mark>createApplicationContext</mark> en vez de <mark>create</mark></h3>
+            <p><strong>¿Por qué?</strong></p>
+            <p>Esta app <strong>no es una API web</strong>. No necesita recibir peticiones HTTP. Es un <span class="highlight-purple">servicio worker</span> que corre en segundo plano, leyendo correos y enviando a Teams.</p>
+            <ul>
+                <li><mark>NestFactory.create()</mark> — Levanta un servidor HTTP (para APIs REST). <strong>No lo necesitamos</strong></li>
+                <li><mark>NestFactory.createApplicationContext()</mark> — Arranca NestJS sin servidor HTTP. Solo ejecuta los módulos y servicios. <strong>Esto es lo que necesitamos</strong></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- PASO 6 -->
+    <div class="step">
+        <div class="step-number red">6</div>
+        <div class="card">
+            <h3>Decisiones de diseño del OTP</h3>
+            <p><strong>¿El OTP siempre es de 6 dígitos?</strong></p>
+            <p>No necesariamente. Según las mejores prácticas de la industria:</p>
+            <ul>
+                <li>La mayoría de servicios usan <strong>6 dígitos</strong> (Google, Microsoft, Amazon)</li>
+                <li>Algunos usan <strong>4 dígitos</strong> (bancos, apps simples)</li>
+                <li>Algunos usan <strong>8 dígitos</strong> (servicios empresariales de alta seguridad)</li>
+            </ul>
+            <p><strong>Decisión:</strong> Se configuró el regex como <mark>\b(\d{4,8})\b</mark> que captura números de <strong>4 a 8 dígitos</strong>. Esto cubre el 99% de los OTPs existentes. Si necesitas cambiarlo, solo editas la variable <mark>OTP_REGEX</mark> en el .env.</p>
+
+            <p style="margin-top:16px"><strong>¿Cuánto dura un OTP?</strong></p>
+            <p>La RFC 6238 (TOTP estándar) recomienda entre 30 segundos y 10 minutos. En la práctica:</p>
+            <ul>
+                <li>Google: 5 minutos</li>
+                <li>Microsoft: 5 minutos</li>
+                <li>Bancos: 2-3 minutos</li>
+                <li>Apps empresariales: 5-10 minutos</li>
+            </ul>
+            <p><strong>Decisión:</strong> Se usaron <strong>5 minutos</strong> como valor por defecto. Es el estándar de la industria. Configurable en <mark>OTP_VALIDITY_MINUTES</mark>.</p>
+        </div>
+    </div>
+
+    <!-- ==================== PARTE 2: CONFIGURACIÓN ==================== -->
+    <div class="section-divider">
+        <span>⚙️ PARTE 2 — Lo que TÚ necesitas hacer</span>
+    </div>
+
+    <!-- Gmail -->
+    <div class="step">
+        <div class="step-number blue">A</div>
+        <div class="card">
+            <h3>🔐 Crear Contraseña de Aplicación en Gmail</h3>
+            
+            <div class="alert warning">
+                <strong>⚠️ ¿Por qué no puedo usar mi contraseña normal?</strong>
+                <p>Google bloquea el acceso IMAP con contraseña normal por seguridad. Necesitas generar una "Contraseña de Aplicación" — es una contraseña especial de 16 caracteres que solo sirve para esta app.</p>
+            </div>
+
+            <p><strong>Paso a paso:</strong></p>
+            <ol>
+                <li>Ve a <a href="https://myaccount.google.com/security" style="color: var(--accent-blue)">myaccount.google.com/security</a></li>
+                <li>Asegúrate de tener la <strong>Verificación en 2 pasos</strong> activada (es obligatorio)</li>
+                <li>Busca la sección <strong>"Contraseñas de aplicaciones"</strong> (o ve directo a <a href="https://myaccount.google.com/apppasswords" style="color: var(--accent-blue)">myaccount.google.com/apppasswords</a>)</li>
+                <li>En "Seleccionar app", escribe un nombre (ej: "Lector OTP")</li>
+                <li>Haz clic en <strong>"Crear"</strong></li>
+                <li>Google te dará una contraseña de 16 caracteres como: <mark>abcd efgh ijkl mnop</mark></li>
+                <li>Copia esa contraseña (sin espacios) y ponla en tu archivo <mark>.env</mark> como <mark>EMAIL_PASSWORD</mark></li>
+            </ol>
+
+            <div class="alert info">
+                <strong>ℹ️ También necesitas activar IMAP:</strong>
+                <p>En Gmail → Configuración → Ver todos los ajustes → pestaña "Reenvío y correo POP/IMAP" → Habilitar IMAP → Guardar cambios. Si no activas esto, la app no podrá conectarse.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">.env — Ejemplo configurado</span>
+                    <span class="lang">ENV</span>
+                </div>
+                <pre>EMAIL_HOST=imap.gmail.com
+EMAIL_PORT=993
+EMAIL_USER=mi-correo-otp@gmail.com
+EMAIL_PASSWORD=abcdefghijklmnop</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teams -->
+    <div class="step">
+        <div class="step-number green">B</div>
+        <div class="card">
+            <h3>📤 Crear Webhook en Microsoft Teams</h3>
+
+            <div class="alert warning">
+                <strong>⚠️ Los Incoming Webhooks clásicos fueron retirados</strong>
+                <p>Microsoft retiró el conector "Incoming Webhook" clásico. Ahora se usa <strong>Workflows</strong> (Power Automate). Es igual de fácil, solo cambia dónde se crea.</p>
+            </div>
+
+            <p><strong>Paso a paso:</strong></p>
+            <ol>
+                <li>Abre <strong>Microsoft Teams</strong></li>
+                <li>Ve al <strong>canal</strong> donde quieres recibir los OTPs</li>
+                <li>Haz clic en los <strong>tres puntos (…)</strong> del canal</li>
+                <li>Selecciona <strong>"Workflows"</strong> (o "Flujos de trabajo")</li>
+                <li>Busca la plantilla: <strong>"Post to a channel when a webhook request is received"</strong></li>
+                <li>Selecciona esa plantilla y configura:
+                    <ul>
+                        <li>Nombre del flujo (ej: "Lector OTP")</li>
+                        <li>El equipo y canal donde se publicarán los mensajes</li>
+                    </ul>
+                </li>
+                <li>Haz clic en <strong>"Crear flujo"</strong> o <strong>"Guardar"</strong></li>
+                <li>Se generará una <strong>URL del webhook</strong> — cópiala</li>
+                <li>Pega esa URL en tu archivo <mark>.env</mark> como <mark>TEAMS_WEBHOOK_URL</mark></li>
+            </ol>
+
+            <div class="alert info">
+                <strong>ℹ️ Formato del mensaje:</strong>
+                <p>La app envía <strong>Adaptive Cards</strong> (tarjetas visuales) al webhook. Estas tarjetas se ven como mensajes con diseño en Teams — muestran el código OTP grande, si está vigente, de dónde vino, etc.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">.env — Ejemplo configurado</span>
+                    <span class="lang">ENV</span>
+                </div>
+                <pre>TEAMS_WEBHOOK_URL=https://prod-XX.westus.logic.azure.com:443/workflows/xxxxx/triggers/manual/paths/invoke?api-version=...</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configurar reenvío -->
+    <div class="step">
+        <div class="step-number purple">C</div>
+        <div class="card">
+            <h3>📧 Configurar reenvío automático de correos</h3>
+            <p>La cuenta que genera los OTPs necesita <strong>reenviar automáticamente</strong> esos correos a tu cuenta dedicada.</p>
+
+            <p><strong>En Gmail (del remitente original):</strong></p>
+            <ol>
+                <li>Gmail → Configuración → <strong>Reenvío y correo POP/IMAP</strong></li>
+                <li>"Añadir una dirección de reenvío" → tu correo dedicado</li>
+                <li>Confirma la dirección desde el correo de verificación</li>
+                <li>Selecciona: <strong>"Reenviar una copia del correo entrante a..."</strong></li>
+                <li>Opcionalmente crea un <strong>filtro</strong> para reenviar solo los correos que contengan "OTP", "código", etc.</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- ==================== PARTE 3: EJECUTAR ==================== -->
+    <div class="section-divider">
+        <span>🚀 PARTE 3 — Ejecutar la Aplicación</span>
+    </div>
+
+    <div class="step">
+        <div class="step-number green">1</div>
+        <div class="card">
+            <h3>Verificar que el .env está configurado</h3>
+            <p>Abre <mark>lectura-otp-con-node-js/.env</mark> y reemplaza los valores de ejemplo con tus datos reales:</p>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">.env</span>
+                    <span class="lang">ENV</span>
+                </div>
+                <pre>EMAIL_HOST=imap.gmail.com
+EMAIL_PORT=993
+EMAIL_USER=tu-correo-real@gmail.com
+EMAIL_PASSWORD=tu-contraseña-de-app-real
+
+OTP_REGEX=\b(\d{4,8})\b
+OTP_SUBJECT_FILTER=OTP|código|verification|code|verify|contraseña|password|token
+OTP_VALIDITY_MINUTES=5
+
+TEAMS_WEBHOOK_URL=https://tu-url-real-del-webhook...
+
+POLL_INTERVAL_SECONDS=30</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-number blue">2</div>
+        <div class="card">
+            <h3>Ejecutar en modo desarrollo</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Terminal</span>
+                    <span class="lang">Comando</span>
+                </div>
+                <pre>cd lectura-otp-con-node-js
+npm run start:dev</pre>
+            </div>
+            <p>Deberías ver algo como:</p>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">Output esperado</span>
+                    <span class="lang">Log</span>
+                </div>
+                <pre>═══════════════════════════════════════════════════════
+   🔐 LECTOR AUTOMÁTICO DE OTP — ACTIVO
+   📧 Monitoreando correo electrónico...
+   📤 Enviando a Microsoft Teams...
+═══════════════════════════════════════════════════════
+[SchedulerService] 🚀 Scheduler iniciado — revisando correo cada 30 segundos
+[EmailService] 📧 Conectado al servidor de correo
+[EmailService] 📭 No hay correos nuevos
+[SchedulerService] 💤 Sin correos nuevos. Esperando al siguiente ciclo...</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-number orange">3</div>
+        <div class="card">
+            <h3>Probar enviando un correo de prueba</h3>
+            <p>Para verificar que todo funciona:</p>
+            <ol>
+                <li>Envía un correo a tu cuenta dedicada con:
+                    <ul>
+                        <li><strong>Asunto:</strong> "Tu código de verification"</li>
+                        <li><strong>Cuerpo:</strong> "Tu código es 482917. Válido por 5 minutos."</li>
+                    </ul>
+                </li>
+                <li>Espera máximo 30 segundos</li>
+                <li>Deberías ver en los logs:
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="filename">Log esperado</span>
+                            <span class="lang">Log</span>
+                        </div>
+                        <pre>[EmailService] 📬 Encontrados 1 correo(s) nuevo(s)
+[EmailService] ✅ Correo procesado: "Tu código de verification"
+[OtpService] 🔑 OTP encontrado: 482917 (4.8 min restantes)
+[TeamsService] 📤 OTP enviado a Teams: 482917 (VIGENTE)</pre>
+                    </div>
+                </li>
+                <li>Revisa tu canal de Teams — debería aparecer la tarjeta con el código</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- ==================== PARTE 4: ESTRUCTURA ==================== -->
+    <div class="section-divider">
+        <span>📁 PARTE 4 — Estructura Final del Proyecto</span>
+    </div>
+
+    <div class="step">
+        <div class="step-number cyan">📁</div>
+        <div class="card">
+            <h3>Árbol de archivos completo</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="filename">lectura-otp-con-node-js/</span>
+                    <span class="lang">Estructura</span>
+                </div>
+                <pre>lectura-otp-con-node-js/
+├── 📄 .env                         ← Tus credenciales reales (NO subir a git)
+├── 📄 .env.example                 ← Template de ejemplo (SÍ subir a git)
+├── 📄 package.json                 ← Dependencias del proyecto
+├── 📄 tsconfig.json                ← Configuración de TypeScript
+├── 📄 nest-cli.json                ← Configuración de NestJS
+├── 📄 explicacion-codigo.html      ← Explicación del código con analogías gaming
+├── 📄 guia-paso-a-paso.html        ← Este archivo que estás leyendo
+│
+└── src/
+    ├── 📄 main.ts                  ← Punto de entrada (Start Game)
+    ├── 📄 app.module.ts            ← Módulo raíz (Pantalla de opciones)
+    │
+    ├── 📧 email/
+    │   ├── email.interface.ts      ← Tipo ParsedEmail
+    │   ├── email.service.ts        ← Conexión IMAP + lectura
+    │   └── email.module.ts         ← Registro del módulo
+    │
+    ├── 🔍 otp/
+    │   ├── otp.interface.ts        ← Tipo OtpResult
+    │   ├── otp.service.ts          ← Extracción + validación
+    │   └── otp.module.ts           ← Registro del módulo
+    │
+    ├── 📤 teams/
+    │   ├── teams.service.ts        ← Envío via webhook
+    │   └── teams.module.ts         ← Registro del módulo
+    │
+    └── ⏰ scheduler/
+        ├── scheduler.service.ts    ← Game loop (orquestador)
+        └── scheduler.module.ts     ← Registro del módulo</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PARTE 5: PROBLEMAS COMUNES ==================== -->
+    <div class="section-divider">
+        <span>🔧 PARTE 5 — Problemas Comunes y Soluciones</span>
+    </div>
+
+    <div class="step">
+        <div class="step-number red">!</div>
+        <div class="card">
+            <h3>Problemas que podrías encontrar</h3>
+
+            <div class="alert danger">
+                <strong>❌ "Error conectando al correo: Invalid credentials"</strong>
+                <p><strong>Causa:</strong> Estás usando tu contraseña normal en vez de la contraseña de app.</p>
+                <p><strong>Solución:</strong> Ve al Paso A de esta guía y genera una contraseña de aplicación.</p>
+            </div>
+
+            <div class="alert danger">
+                <strong>❌ "Error conectando al correo: Connection refused"</strong>
+                <p><strong>Causa:</strong> IMAP no está habilitado en Gmail.</p>
+                <p><strong>Solución:</strong> Gmail → Configuración → Reenvío y POP/IMAP → Habilitar IMAP.</p>
+            </div>
+
+            <div class="alert danger">
+                <strong>❌ "Error enviando a Teams: Request failed with status 400/401"</strong>
+                <p><strong>Causa:</strong> El webhook URL es incorrecto o el flujo de Workflows no está configurado correctamente.</p>
+                <p><strong>Solución:</strong> Verifica la URL en el .env. Si el Workflow fue eliminado, crea uno nuevo (Paso B).</p>
+            </div>
+
+            <div class="alert warning">
+                <strong>⚠️ "Correo relevante pero sin OTP encontrado"</strong>
+                <p><strong>Causa:</strong> El regex no coincide con el formato del OTP en el correo.</p>
+                <p><strong>Solución:</strong> Revisa el correo original y ajusta <mark>OTP_REGEX</mark> en el .env. Por ejemplo, si el OTP tiene letras, cambia a <mark>\b([A-Z0-9]{6})\b</mark>.</p>
+            </div>
+
+            <div class="alert warning">
+                <strong>⚠️ "OTP encontrado pero EXPIRADO"</strong>
+                <p><strong>Causa:</strong> Pasaron más de 5 minutos entre que llegó el correo y la app lo leyó.</p>
+                <p><strong>Solución:</strong> Reduce <mark>POLL_INTERVAL_SECONDS</mark> (ej: de 30 a 15). O aumenta <mark>OTP_VALIDITY_MINUTES</mark> si el servicio permite OTPs más largos.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    <p>📋 Guía completa del proyecto Lector OTP — NestJS + TypeScript + SOLID</p>
+    <p>Cada decisión tiene un porqué. Cada solución tiene un contexto.</p>
+</div>
+
+</body>
+</html>

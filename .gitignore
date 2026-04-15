@@ -1,0 +1,27 @@
+# ============================================
+# .gitignore — Lector Automático de OTP
+# ============================================
+
+# === Dependencias (se regeneran con npm install) ===
+node_modules/
+
+# === Build compilado (se regenera con npm run build) ===
+dist/
+
+# === Variables de entorno REALES (contienen credenciales) ===
+# NUNCA subir el .env real. Solo se sube el .env.example como template
+.env
+
+# === Logs ===
+*.log
+npm-debug.log*
+
+# === Sistema operativo ===
+Thumbs.db
+.DS_Store
+
+# === IDE / Editor ===
+.idea/
+.vscode/
+*.swp
+*.swo

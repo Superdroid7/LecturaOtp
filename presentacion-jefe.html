@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Reporte Ejecutivo: Automatización OTP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0d1117;
+            --bg-card: #161b22;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-purple: #bc8cff;
+            --accent-gold: #d2a8ff;
+            --border: #30363d;
+            --shadow-glow: 0 0 20px rgba(88, 166, 255, 0.15);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #ffffff;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tech-badge {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            color: var(--accent-blue);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .section:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+            border-color: rgba(88, 166, 255, 0.4);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title span {
+            font-size: 1.8rem;
+        }
+
+        .content-box { margin-bottom: 20px; }
+        
+        .content-box p { margin-bottom: 12px; }
+
+        .analogy-box {
+            background: linear-gradient(145deg, rgba(188, 140, 255, 0.05), rgba(88, 166, 255, 0.05));
+            border-left: 4px solid var(--accent-purple);
+            padding: 15px 20px;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            margin: 20px 0;
+        }
+
+        .analogy-box .title {
+            color: var(--accent-purple);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .grid-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .grid-card h4 {
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .terminal {
+            background: #010409;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent-green);
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .command { color: #f0f6fc; }
+        .comment { color: var(--text-muted); }
+
+        ul.styled-list {
+            list-style: none;
+            padding-left: 10px;
+        }
+
+        ul.styled-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+        }
+
+        ul.styled-list li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .highlight { color: var(--accent-gold); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header">
+        <h1>Reporte de Proyecto: Lector Automático OTP</h1>
+        <p class="subtitle">Automatización de extracción de credenciales dinámicas hacia Microsoft Teams.</p>
+        <div class="tech-stack">
+            <span class="tech-badge">Node.js</span>
+            <span class="tech-badge">NestJS</span>
+            <span class="tech-badge">TypeScript</span>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 1: QUÉ SE LOGRÓ -->
+    <div class="section">
+        <h2 class="section-title"><span>🎯</span> El Logro (MVP Entregado)</h2>
+        <div class="content-box">
+            <p>Se desarrolló un motor en segundo plano (servicio headless) que elimina por completo la necesidad humana de revisar cuentas de correo para encontrar códigos de acceso temporales (OTP). El sistema:</p>
+            <ul class="styled-list">
+                <li>Monitorea una bandeja de Gmail ininterrumpidamente.</li>
+                <li>Identifica qué correos son legítimos y contienen OTPs de verificación.</li>
+                <li>Extrae el código numérico y verifica si aún no ha caducado.</li>
+                <li>Envía una alerta visual e interactiva directamente a un canal de Microsoft Teams.</li>
+            </ul>
+
+            <div class="analogy-box">
+                <div class="title">🎮 Analogía: Automatizar el Farmeo</div>
+                <p>En juegos como <em>World of Warcraft</em> o <em>Minecraft</em>, recolectar recursos básicos manualmente ("farmear") es aburrido y consume tiempo que los jugadores de alto nivel deberían invertir en las verdaderas batallas contra Jefes. Este desarrollo es equivalente a construir una "Granja Automática de Redstone": la máquina hace el trabajo repetitivo de buscar el ítem en la basura (el código en el correo) y lo deposita directamente en tu inventario principal (Teams) listo para usarse.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 2: CALIDAD Y ARQUITECTURA -->
+    <div class="section">
+        <h2 class="section-title"><span>🏗️</span> Arquitectura y Mantenibilidad</h2>
+        <div class="content-box">
+            <p>El código no se construyó como un simple "script rápido", sino utilizando principios de ingeniería de software a nivel empresarial (<span class="highlight">SOLID</span> y <span class="highlight">Clean Architecture</span>). Si en el futuro cambiamos Gmail por Outlook, o Teams por Slack, el sistema no colapsará.</p>
+
+            <div class="grid-cards">
+                <div class="grid-card">
+                    <h4>Módulo de Email</h4>
+                    <p>Especialista en comunicaciones IMAP. Solo sabe entrar a la cuenta, tomar mensajes no leídos y salir.</p>
+                </div>
+                <div class="grid-card">
+                    <h4>Módulo OTP</h4>
+                    <p>El analista. Usa expresiones regulares para diseccionar el texto, encontrar el código oculto y validar su caducidad según la hora actual.</p>
+                </div>
+                <div class="grid-card">
+                    <h4>Módulo Teams</h4>
+                    <p>El comunicador. Transforma los datos crudos en un mensaje altamente visual (Adaptive Cards) para la interfaz de Microsoft.</p>
+                </div>
+            </div>
+
+            <div class="analogy-box">
+                <div class="title">🎮 Analogía: Un Party Balanceado de RPG</div>
+                <p>En lugar de tener un "personaje" que intenta hacer de todo (y termina muriendo), aplicamos el Principio de Responsabilidad Única. Tenemos a nuestro <strong>Tanque (Email)</strong> que recibe los golpes del servidor, a nuestro <strong>Mago Analista (OTP)</strong> que descifra los encantamientos, a nuestro <strong>Mensajero Rápido (Teams)</strong> para el daño a distancia, y al <strong>Líder del Grupo (Scheduler)</strong> que marca el inicio del combate cada 30 segundos. Si el tanque falla, cambiamos al tanque, no tiramos todo el equipo a la basura.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 3: CÓMO REPLICAR EN OTRO EQUIPO/SERVIDOR -->
+    <div class="section">
+        <h2 class="section-title"><span>🚀</span> Portabilidad: Cómo desplegar en otro PC</h2>
+        <div class="content-box">
+            <p>El proyecto es 100% portable. Gracias al archivo <span class="highlight">.gitignore</span>, el repositorio que reside en Git/GitHub solo contiene el código fuente estructural (pesa apenas unos kilobytes) y no incluye ni el peso de las librerías, ni configuraciones de compilación del sistema operativo, ni las credenciales sensibles. </p>
+
+            <p>Para que otro desarrollador, DevOps o servidor ponga esto en producción, los pasos son ágiles y universales:</p>
+
+            <div class="terminal">
+                <span class="comment"># 1. Traer el proyecto del repositorio remoto</span><br>
+                <span class="command">git clone https://github.com/tu-empresa/lectura-otp.git</span><br>
+                <span class="command">cd lectura-otp</span><br><br>
+
+                <span class="comment"># 2. Reconstruir los planos (Instalar dependencias necesarias)</span><br>
+                <span class="command">npm install</span><br><br>
+
+                <span class="comment"># 3. Fabricar la llave del equipo receptor (Configurar credenciales)</span><br>
+                <span class="comment"># Duplicamos la plantilla vacía y la llenamos con las contraseñas reales</span><br>
+                <span class="command">cp .env.example .env</span><br>
+                <span class="comment"># (Aquí el desarrollador abre el archivo .env e introduce la Contraseña de Aplicación de Gmail y la URL del Webhook de Teams)</span><br><br>
+
+                <span class="comment"># 4. Iniciar el motor en producción</span><br>
+                <span class="command">npm run build</span> <span class="comment"># Compila TypeScript a código puro de máquina (JS)</span><br>
+                <span class="command">npm run start:prod</span> <span class="comment"># Enciende el servicio en segundo plano</span>
+            </div>
+
+            <div class="analogy-box">
+                <div class="title">🎮 Analogía: El Cartucho de Juego y el Save File</div>
+                <p>Subir esto a GitHub es como fabricar el <strong>Disco o Cartucho del juego original</strong>. Pesa muy poco y cualquiera lo puede instalar (`npm install`). Sin embargo, el archivo <strong>.env</strong> es tu <strong>Memory Card con tu partida guardada</strong> (credenciales y progresos personales). Jamás subes tu Memory Card a internet. Quien baje el juego a otra consola (PC), debe crear su propia Memory Card (el archivo .env) para poder presionar <em>Start</em>.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
